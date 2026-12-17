@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'components/splash_screen.dart';
 import 'services/settings_service.dart';
 import 'services/ad_service.dart';
@@ -15,16 +14,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SettingsService.init();
   await AdService.initDailyState();
+  await SupportService.loadSupportState();
   SupportService.init();
   await NotificationService.init();
   if (SettingsService.notificationsEnabled.value) {
     await NotificationService.scheduleDailyDuaNotification();
-  }
-  if (!kIsWeb) {
-    await MobileAds.instance.initialize();
-    if (!AdService.isAdFreeToday) {
-      AdService.loadInterstitialAd();
-    }
   }
   try {
     prophets = await DuaService.fetchProphets();
@@ -32,10 +26,39 @@ void main() async {
     debugPrint('Error preloading prophets: $e');
   }
   runApp(const DuaApp());
+  if (!kIsWeb) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AdService.initializeAds();
+    });
+  }
 }
 
-class DuaApp extends StatelessWidget {
+class DuaApp extends StatefulWidget {
   const DuaApp({super.key});
+
+  @override
+  State<DuaApp> createState() => _DuaAppState();
+}
+
+class _DuaAppState extends State<DuaApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      AdService.recordAppOpenStreak();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

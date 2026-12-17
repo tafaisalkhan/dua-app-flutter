@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:in_app_update/in_app_update.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'ad_service.dart';
@@ -18,9 +19,39 @@ class SupportService {
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=$packageId';
 
+  static const String _prefAppRated = 'support_app_rated';
+  static const String _prefCoffeePurchased = 'support_coffee_purchased';
+
+  static final ValueNotifier<bool> appRatedNotifier = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> coffeePurchasedNotifier =
+      ValueNotifier<bool>(false);
+
+  static bool get isAppRated => appRatedNotifier.value;
+  static bool get isCoffeePurchased => coffeePurchasedNotifier.value;
+
   static StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
   static bool _initialized = false;
   static bool _updateCheckedThisLaunch = false;
+
+  static Future<void> loadSupportState() async {
+    final prefs = await SharedPreferences.getInstance();
+    appRatedNotifier.value = prefs.getBool(_prefAppRated) ?? false;
+    coffeePurchasedNotifier.value = prefs.getBool(_prefCoffeePurchased) ?? false;
+  }
+
+  static Future<void> markAppRated() async {
+    if (appRatedNotifier.value) return;
+    appRatedNotifier.value = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefAppRated, true);
+  }
+
+  static Future<void> markCoffeePurchased() async {
+    if (coffeePurchasedNotifier.value) return;
+    coffeePurchasedNotifier.value = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefCoffeePurchased, true);
+  }
 
   static void init() {
     if (_initialized || kIsWeb) return;
@@ -45,6 +76,8 @@ class SupportService {
           purchase.status == PurchaseStatus.restored) {
         if (purchase.productID == removeAdsProductId) {
           await AdService.setAdsRemoved(true);
+        } else if (purchase.productID == coffeeProductId) {
+          await markCoffeePurchased();
         }
         debugPrint('Purchase completed: ${purchase.productID}');
       } else if (purchase.status == PurchaseStatus.error) {
@@ -116,6 +149,7 @@ class SupportService {
             ElevatedButton(
               onPressed: () async {
                 Navigator.of(dialogCtx).pop();
+                await markAppRated();
                 messenger?.showSnackBar(
                   SnackBar(
                     content: Text(
@@ -226,7 +260,11 @@ class SupportService {
     _updateCheckedThisLaunch = true;
     try {
       final info = await InAppUpdate.checkForUpdate();
-      if (info.updateAvailability != UpdateAvailability.updateAvailable) return;
+      if (info.updateAvailability != UpdateAvailability.updateAvailable &&
+          info.updateAvailability !=
+              UpdateAvailability.developerTriggeredUpdateInProgress) {
+        return;
+      }
       if (!context.mounted) return;
 
       await showDialog<void>(

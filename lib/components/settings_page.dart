@@ -235,22 +235,32 @@ class SettingsPage extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          ListTile(
-                            leading: const Icon(
-                              Icons.star_rounded,
-                              color: Color(0xFFC68B2C),
-                            ),
-                            title: const Text(
-                              'Rate App',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF2C3E50),
-                              ),
-                            ),
-                            trailing: const Icon(Icons.chevron_right_rounded),
-                            onTap: () => SupportService.rateApp(context),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: SupportService.appRatedNotifier,
+                            builder: (context, rated, _) {
+                              if (rated) return const SizedBox.shrink();
+                              return Column(
+                                children: [
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.star_rounded,
+                                      color: Color(0xFFC68B2C),
+                                    ),
+                                    title: const Text(
+                                      'Rate App',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF2C3E50),
+                                      ),
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right_rounded),
+                                    onTap: () => SupportService.rateApp(context),
+                                  ),
+                                  const Divider(height: 1, color: Color(0xFFE8DED0)),
+                                ],
+                              );
+                            },
                           ),
-                          const Divider(height: 1, color: Color(0xFFE8DED0)),
                           ListTile(
                             leading: const Icon(
                               Icons.share_rounded,
@@ -266,21 +276,65 @@ class SettingsPage extends StatelessWidget {
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: SupportService.shareApp,
                           ),
-                          const Divider(height: 1, color: Color(0xFFE8DED0)),
-                          ListTile(
-                            leading: const Icon(
-                              Icons.local_cafe_rounded,
-                              color: Color(0xFF6F4E37),
-                            ),
-                            title: const Text(
-                              'Buy Developer a Coffee (\$1.99)',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF2C3E50),
-                              ),
-                            ),
-                            trailing: const Icon(Icons.chevron_right_rounded),
-                            onTap: () => SupportService.buyCoffee(context),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: SupportService.coffeePurchasedNotifier,
+                            builder: (context, bought, _) {
+                              if (bought) return const SizedBox.shrink();
+                              return Column(
+                                children: [
+                                  const Divider(height: 1, color: Color(0xFFE8DED0)),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.local_cafe_rounded,
+                                      color: Color(0xFF6F4E37),
+                                    ),
+                                    title: const Text(
+                                      'Buy Developer a Coffee (\$1.99)',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF2C3E50),
+                                      ),
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right_rounded),
+                                    onTap: () => SupportService.buyCoffee(context),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: AdService.rewardedReadyNotifier,
+                            builder: (context, rewardedReady, _) {
+                              return ValueListenableBuilder<bool>(
+                                valueListenable: AdService.adFreeTodayNotifier,
+                                builder: (context, isAdFree, _) {
+                                  if (!rewardedReady || isAdFree) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Column(
+                                    children: [
+                                      const Divider(height: 1, color: Color(0xFFE8DED0)),
+                                      ListTile(
+                                        leading: const Icon(
+                                          Icons.play_circle_filled_rounded,
+                                          color: Color(0xFFC68B2C),
+                                        ),
+                                        title: const Text(
+                                          'Watch Ad · 24 Hours Ad-Free',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF2C3E50),
+                                          ),
+                                        ),
+                                        trailing: const Icon(Icons.chevron_right_rounded),
+                                        onTap: () =>
+                                            AdService.showRewardedAdFor24hAdFree(context),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
                           ),
                           const Divider(height: 1, color: Color(0xFFE8DED0)),
                           ValueListenableBuilder<bool>(
@@ -328,6 +382,32 @@ class SettingsPage extends StatelessWidget {
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => SupportService.restorePurchases(context),
+                          ),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: AdService.privacyOptionsRequiredNotifier,
+                            builder: (context, required, _) {
+                              if (!required) return const SizedBox.shrink();
+                              return Column(
+                                children: [
+                                  const Divider(height: 1, color: Color(0xFFE8DED0)),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.privacy_tip_rounded,
+                                      color: Color(0xFF1F7A5A),
+                                    ),
+                                    title: const Text(
+                                      'Ad Privacy Options',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF2C3E50),
+                                      ),
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right_rounded),
+                                    onTap: AdService.showPrivacyOptionsForm,
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
