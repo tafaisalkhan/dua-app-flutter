@@ -23,7 +23,6 @@ class SettingsPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AdBanner(position: 'Top Ad'),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -320,7 +319,7 @@ class SettingsPage extends StatelessWidget {
                                           color: Color(0xFFC68B2C),
                                         ),
                                         title: const Text(
-                                          'Watch Ad · 24 Hours Ad-Free',
+                                          'Watch Ad · Ad-Free This Session',
                                           style: TextStyle(
                                             fontWeight: FontWeight.w600,
                                             color: Color(0xFF2C3E50),

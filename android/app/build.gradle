@@ -23,8 +23,16 @@ if (flutterVersionName == null) {
     flutterVersionName = "1.0"
 }
 
+def admobSecretsFile = rootProject.file("../admob_secrets.json")
+def admobAppIdFromFile = "ca-app-pub-3940256099942544~3347511713"
+if (admobSecretsFile.exists()) {
+    def m = (admobSecretsFile.text =~ /"ADMOB_APP_ID"\s*:\s*"([^"]+)"/)
+    if (m.find() && m.group(1)) {
+        admobAppIdFromFile = m.group(1)
+    }
+}
 def dartEnvironmentVariables = [
-    ADMOB_APP_ID: "ca-app-pub-3940256099942544~3347511713"
+    ADMOB_APP_ID: admobAppIdFromFile
 ]
 if (project.hasProperty("dart-defines")) {
     project.property("dart-defines").split(",").each { entry ->

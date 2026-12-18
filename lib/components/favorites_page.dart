@@ -21,7 +21,6 @@ class FavoritesPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AdBanner(position: 'Top Ad'),
             Expanded(
               child: ValueListenableBuilder<Set<int>>(
                 valueListenable: favoriteDuaIndexes,

@@ -86,7 +86,6 @@ class _ProphetDuasPageState extends State<ProphetDuasPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const AdBanner(position: 'Top Ad'),
 
             // Page counter
             Container(

@@ -38,6 +38,7 @@ class AdService {
 
   static int _streakDays = 0;
   static int _adFreeUntilUnix = 0;
+  static bool _sessionAdFree = false;
   static bool _pendingStreakNotice = false;
   static String _lastOpenDate = '';
   static bool _noFillThisLaunch = false;
@@ -86,7 +87,8 @@ class AdService {
 
   static bool get isAdsRemoved => _adsRemoved;
 
-  static bool get isStreakAdFreeActive => _adFreeUntilUnix > _nowUnix();
+  static bool get isStreakAdFreeActive =>
+      _sessionAdFree || _adFreeUntilUnix > _nowUnix();
 
   static bool get isAdFreeToday =>
       _adsRemoved || adsPausedForSuspension || isStreakAdFreeActive;
@@ -263,13 +265,12 @@ class AdService {
 
   static Future<void> grant24HoursAdFree() async {
     final now = _nowUnix();
-    _adFreeUntilUnix = max(_adFreeUntilUnix, now) + 86400;
+    _sessionAdFree = true;
     _lastRewardedUnix = now;
     _interstitialAd?.dispose();
     _interstitialAd = null;
     adFreeTodayNotifier.value = isAdFreeToday;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_prefAdFreeUntilUnix, _adFreeUntilUnix);
     await prefs.setInt(_prefLastRewardedUnix, _lastRewardedUnix);
   }
 
@@ -299,7 +300,7 @@ class AdService {
         await grant24HoursAdFree();
         messenger?.showSnackBar(
           const SnackBar(
-            content: Text('24 hours of ad-free reading unlocked!'),
+            content: Text('Ad-free reading unlocked for this session!'),
           ),
         );
       },

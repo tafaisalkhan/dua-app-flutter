@@ -12,7 +12,6 @@ class IndexPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AdBanner(position: 'Top Ad'),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Align(

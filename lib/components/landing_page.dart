@@ -175,7 +175,6 @@ class _LandingPageState extends State<LandingPage> {
         child: SafeArea(
           child: Column(
             children: [
-              const AdBanner(position: 'Top Ad'),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -260,7 +259,7 @@ class _LandingPageState extends State<LandingPage> {
                                         size: 22,
                                       ),
                                       label: const Text(
-                                        'Watch Ad · 24h Ad-Free',
+                                        'Watch Ad · Ad-Free Session',
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
