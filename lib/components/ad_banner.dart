@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -15,6 +16,8 @@ class AdBanner extends StatefulWidget {
 class _AdBannerState extends State<AdBanner> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  int _retryAttempts = 0;
+  Timer? _retryTimer;
 
   @override
   void initState() {
@@ -25,7 +28,7 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   void _loadAd() {
-    if (kIsWeb || AdService.isAdFreeToday) return;
+    if (kIsWeb || !mounted || AdService.isAdFreeToday) return;
     const topId = String.fromEnvironment('ADMOB_BANNER_ID');
     const bottomId = String.fromEnvironment('ADMOB_BANNER_BOTTOM_ID');
     final adUnitId = widget.position == 'Top Ad'
@@ -33,6 +36,7 @@ class _AdBannerState extends State<AdBanner> {
         : (bottomId.isNotEmpty ? bottomId : topId);
     if (!AdService.isValidAdUnitId(adUnitId)) return;
 
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
       adUnitId: adUnitId,
       request: const AdRequest(),
@@ -40,6 +44,7 @@ class _AdBannerState extends State<AdBanner> {
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           debugPrint('Ad loaded: ${widget.position}');
+          _retryAttempts = 0;
           if (mounted) {
             setState(() => _isLoaded = true);
           }
@@ -47,7 +52,15 @@ class _AdBannerState extends State<AdBanner> {
         onAdFailedToLoad: (ad, err) {
           debugPrint('Ad failed to load (${widget.position}): ${err.message} (code: ${err.code})');
           ad.dispose();
-          AdService.markNoFillTodayAndNotify(adUnitId);
+          _bannerAd = null;
+          if (_retryAttempts < 4 && mounted && !AdService.isAdFreeToday) {
+            final delaySec = 3 * (1 << _retryAttempts);
+            _retryAttempts++;
+            _retryTimer?.cancel();
+            _retryTimer = Timer(Duration(seconds: delaySec), _loadAd);
+          } else {
+            AdService.markNoFillTodayAndNotify(adUnitId);
+          }
         },
       ),
     )..load();
@@ -55,6 +68,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }
