@@ -35,7 +35,7 @@ class NoAdsPopup extends StatelessWidget {
     final resolvedTitle = isAdFreePurchased
         ? 'Thank You for Your Support!'
         : (isStreakReward
-            ? '4-Day Streak Reward: 24h No Ads!'
+            ? '4-Day Streak Reward: Ad-Free This Session!'
             : (isNoFill ? 'No Ads Today!' : 'Enjoying Dua-ul-Anbiya?'));
     final prefix = (isAdFreePurchased || (!isStreakReward && !isNoFill))
         ? ''
