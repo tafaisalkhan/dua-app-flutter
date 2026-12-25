@@ -22,7 +22,14 @@ class _AdBannerState extends State<AdBanner> {
   @override
   void initState() {
     super.initState();
-    if (!AdService.isAdFreeToday) {
+    AdService.adsInitializedNotifier.addListener(_onAdsInitialized);
+    if (!AdService.isAdFreeToday && AdService.adsInitializedNotifier.value) {
+      _loadAd();
+    }
+  }
+
+  void _onAdsInitialized() {
+    if (AdService.adsInitializedNotifier.value && !_isLoaded && _bannerAd == null) {
       _loadAd();
     }
   }
@@ -31,9 +38,12 @@ class _AdBannerState extends State<AdBanner> {
     if (kIsWeb || !mounted || AdService.isAdFreeToday) return;
     const topId = String.fromEnvironment('ADMOB_BANNER_ID');
     const bottomId = String.fromEnvironment('ADMOB_BANNER_BOTTOM_ID');
-    final adUnitId = widget.position == 'Top Ad'
+    final rawId = widget.position == 'Top Ad'
         ? topId
         : (bottomId.isNotEmpty ? bottomId : topId);
+    final adUnitId = kDebugMode
+        ? 'ca-app-pub-3940256099942544/6300978111'
+        : rawId;
     if (!AdService.isValidAdUnitId(adUnitId)) return;
 
     _bannerAd?.dispose();
@@ -68,6 +78,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
+    AdService.adsInitializedNotifier.removeListener(_onAdsInitialized);
     _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();

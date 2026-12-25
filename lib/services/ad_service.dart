@@ -13,6 +13,8 @@ class AdService {
   static bool _isAdLoading = false;
   static bool _isRewardedLoading = false;
   static bool _initialized = false;
+  static final ValueNotifier<bool> adsInitializedNotifier =
+      ValueNotifier<bool>(false);
   static int _navigationCount = 0;
   static int _interstitialBackoffAttempts = 0;
   static int _rewardedBackoffAttempts = 0;
@@ -186,7 +188,7 @@ class AdService {
       (error) async {
         debugPrint('UMP consent update error: ${error.message}');
         await _syncPrivacyOptionsStatus();
-        if (await ConsentInformation.instance.canRequestAds()) {
+        if (kDebugMode || await ConsentInformation.instance.canRequestAds()) {
           await _startMobileAds();
         }
       },
@@ -216,6 +218,7 @@ class AdService {
 
   static Future<void> _startMobileAds() async {
     await MobileAds.instance.initialize();
+    adsInitializedNotifier.value = true;
     if (!isAdFreeToday) {
       loadInterstitialAd();
     }
